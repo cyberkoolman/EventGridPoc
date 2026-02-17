@@ -123,7 +123,8 @@ public class EventGridPublisher
         CloudEvent cloudEvent = new(
             source: "/orders/system",
             type: "Order.Created",
-            data: orderData)
+            data: BinaryData.FromObjectAsJson(orderData),
+            dataContentType: "application/json")
         {
             Subject = $"orders/{orderData.OrderId}",
             Id = Guid.NewGuid().ToString(),
@@ -153,13 +154,14 @@ public class EventGridPublisher
             new CloudEvent(
                 "/employees/hr-system",
                 "Employee.Created",
-                new EmployeeData 
+                BinaryData.FromObjectAsJson(new EmployeeData 
                 { 
                     EmployeeId = "E001", 
                     Name = "Alice Brown",
                     Department = "Engineering",
                     Age = 30
-                })
+                }),
+                "application/json")
             {
                 Id = Guid.NewGuid().ToString(),
                 Time = DateTimeOffset.UtcNow
@@ -167,13 +169,14 @@ public class EventGridPublisher
             new CloudEvent(
                 "/employees/hr-system",
                 "Employee.Created",
-                new EmployeeData 
+                BinaryData.FromObjectAsJson(new EmployeeData 
                 { 
                     EmployeeId = "E002", 
                     Name = "Bob Davis",
                     Department = "Marketing",
                     Age = 28
-                })
+                }),
+                "application/json")
             {
                 Id = Guid.NewGuid().ToString(),
                 Time = DateTimeOffset.UtcNow
@@ -200,7 +203,7 @@ public class EventGridPublisher
         
         try
         {
-            var testEvent = new CloudEvent("/test", "Test.Event", new { Message = "Test" });
+            var testEvent = new CloudEvent("/test", "Test.Event", BinaryData.FromObjectAsJson(new { Message = "Test" }), "application/json");
             await _client.SendEventAsync(testEvent);
             Console.WriteLine("✓ Test event published successfully");
         }
