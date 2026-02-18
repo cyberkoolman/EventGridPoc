@@ -5,6 +5,17 @@ A comprehensive .NET 8 console application demonstrating Azure Event Grid capabi
 - Publishing CloudEvents (CNCF standard)
 - Namespace topics with pull delivery
 - Event receiving and processing with acknowledgment/rejection
+- **Event Grid → Service Bus → private Function App pattern** (production-grade private endpoint delivery)
+
+## 📐 Architecture Guide
+
+> **If your goal is secure delivery to private endpoints, read this first.**
+
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for a full analysis of:
+- Why Event Grid push delivery cannot reach private Function Apps
+- Pattern 3: Event Grid Namespace pull model
+- **Pattern 4 (recommended)**: Event Grid → Service Bus → Function App
+- Managed Identity configuration, network diagram, and decision matrix
 
 ## Prerequisites
 
@@ -18,12 +29,15 @@ A comprehensive .NET 8 console application demonstrating Azure Event Grid capabi
 EventGridPoC/
 ├── EventGridPoC.csproj          # Project file with dependencies
 ├── Program.cs                    # Main application entry point
-├── appsettings.json              # Configuration file
+├── appsettings.json              # Configuration file (placeholders)
+├── appsettings.local.json        # Local secrets — gitignored
+├── ARCHITECTURE.md               # Private endpoint architecture guide
 ├── Models/
 │   └── EventDataModels.cs        # Data models for events
 └── Services/
-    ├── EventGridPublisher.cs     # Push delivery (Topics)
-    └── EventGridNamespaceService.cs  # Pull delivery (Namespaces)
+    ├── EventGridPublisher.cs         # Push delivery (Custom Topics)
+    ├── EventGridNamespaceService.cs  # Pull delivery (Namespaces)
+    └── ServiceBusService.cs          # EG→SB→Func pattern (private endpoint)
 ```
 
 ## Features Demonstrated
@@ -42,7 +56,13 @@ EventGridPoC/
 - ✅ Release events for retry
 - ✅ Reject events (dead letter)
 
-## Setup Instructions
+### 3. Service Bus Bridge (Private Endpoint Pattern)
+- ✅ Send events to Service Bus (simulating EG subscription forwarding)
+- ✅ Batch send to Service Bus
+- ✅ Receive/process with complete, abandon, dead-letter
+- ✅ Demonstrates the private Function App consumer pattern
+
+
 
 ### Option 1: Quick Start (Basic Topic)
 
@@ -224,6 +244,10 @@ Select an option:
    - Use Option 6 or 7 to send events
    - Use Option 8 to receive and process them
    - Observe acknowledgment, release, and rejection behaviors
+4. **Test Service Bus pattern (if configured)**:
+   - Use Option A or B to send events to Service Bus (simulating EG forwarding)
+   - Use Option C to receive — this simulates a private Function App consumer
+   - See [ARCHITECTURE.md](ARCHITECTURE.md) for the full production setup
 
 ## Monitoring Events
 

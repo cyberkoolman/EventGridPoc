@@ -48,7 +48,8 @@ public class EventGridNamespaceService
         CloudEvent cloudEvent = new(
             "employee_source",
             "Employee.Created",
-            employeeData)
+            BinaryData.FromObjectAsJson(employeeData),
+            "application/json")
         {
             Id = Guid.NewGuid().ToString(),
             Time = DateTimeOffset.UtcNow
@@ -75,25 +76,27 @@ public class EventGridNamespaceService
         var events = new[]
         {
             new CloudEvent("employee_source", "Employee.Created", 
-                new EmployeeData 
+                BinaryData.FromObjectAsJson(new EmployeeData 
                 { 
                     EmployeeId = "E100", 
                     Name = "David Lee",
                     Department = "IT",
                     Age = 27
-                })
+                }),
+                "application/json")
             {
                 Id = Guid.NewGuid().ToString(),
                 Time = DateTimeOffset.UtcNow
             },
             new CloudEvent("employee_source", "Employee.Updated", 
-                new EmployeeData 
+                BinaryData.FromObjectAsJson(new EmployeeData 
                 { 
                     EmployeeId = "E101", 
                     Name = "Emma White",
                     Department = "HR",
                     Age = 29
-                })
+                }),
+                "application/json")
             {
                 Id = Guid.NewGuid().ToString(),
                 Time = DateTimeOffset.UtcNow
